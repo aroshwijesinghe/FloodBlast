@@ -13,6 +13,7 @@ import { UserEntity } from '../../database/entities/user.entity';
 import { CreateVerificationDto } from './dto/create-verification.dto';
 import {
   IncidentStatus,
+  DEVICE_REPORT_RATE_LIMIT_PER_HOUR,
   VERIFICATION_BLOCK_RADIUS_METERS,
   VERIFICATION_PROXIMITY_RADIUS_METERS,
   VerificationVote,
@@ -93,8 +94,10 @@ export class VerificationService {
       .where('u.device_id = :deviceId', { deviceId })
       .andWhere('incident.created_at > :since', { since })
       .getCount();
-    if (count >= 3) {
-      throw new BadRequestException('Device rate limit: max 3 reports per hour');
+    if (count >= DEVICE_REPORT_RATE_LIMIT_PER_HOUR) {
+      throw new BadRequestException(
+        `Device rate limit: max ${DEVICE_REPORT_RATE_LIMIT_PER_HOUR} reports per hour`,
+      );
     }
   }
 

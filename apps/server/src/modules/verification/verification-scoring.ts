@@ -8,7 +8,15 @@ import {
 } from '@floodblast/shared-types';
 
 export function voteWeight(userType: UserType, vote: VerificationVote): number {
-  const weights = VERIFICATION_WEIGHTS[userType] ?? VERIFICATION_WEIGHTS.BASIC;
+  const key =
+    userType === UserType.ADMIN
+      ? 'ADMIN'
+      : userType === UserType.TRUSTED
+        ? 'TRUSTED'
+        : userType === UserType.REGISTERED
+          ? 'REGISTERED'
+          : 'BASIC';
+  const weights = VERIFICATION_WEIGHTS[key];
   return vote === VerificationVote.CONFIRM ? weights.confirm : weights.deny;
 }
 
