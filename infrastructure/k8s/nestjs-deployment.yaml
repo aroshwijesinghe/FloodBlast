@@ -1,2 +1,66 @@
-﻿# NestJS HPA deployment (3-10 replicas)
-
+﻿# NestJS API — Deployment + HPA for monsoon surge (NFR-PRF-03)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: floodblast-api
+  labels:
+    app: floodblast-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: floodblast-api
+  template:
+    metadata:
+      labels:
+        app: floodblast-api
+    spec:
+      containers:
+        - name: api
+          image: floodblast/api:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: floodblast-db
+                  key: host
+            - name: REDIS_HOST
+              value: redis
+            - name: AI_SERVICE_URL
+              value: http://floodblast-ai:8000
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /tickets
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: floodblast-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: floodblast-api
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
