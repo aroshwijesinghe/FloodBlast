@@ -11,7 +11,12 @@ import { VerificationModule } from './modules/verification/verification.module';
 import { ContactsModule } from './modules/contacts/contacts.module';
 import { SyncModule } from './modules/sync/sync.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
-import { EventsGateway } from './gateways/events.gateway';
+import { AdminModule } from './modules/admin/admin.module';
+import { CronsModule } from './modules/crons/crons.module';
+import { ReliefModule } from './modules/relief/relief.module';
+import { DonationsModule } from './modules/donations/donations.module';
+import { SafePlacesModule } from './modules/safe-places/safe-places.module';
+import { EventsModule } from './gateways/events.module';
 
 @Module({
   imports: [
@@ -32,7 +37,12 @@ import { EventsGateway } from './gateways/events.gateway';
     ContactsModule,
     SyncModule,
     TicketsModule,
+    AdminModule,
+    CronsModule,
+    ReliefModule,
+    DonationsModule,
+    SafePlacesModule,
+    EventsModule,
   ],
-  providers: [EventsGateway],
 })
 export class AppModule {}

@@ -46,6 +46,9 @@ export const CONFIDENCE_THRESHOLDS = {
 /** Maximum distance (meters) a voter must be from an incident to cast a verification vote */
 export const VERIFICATION_PROXIMITY_RADIUS_METERS = 500;
 
+/** Beyond this distance (meters), verification votes are rejected (anti-abuse) */
+export const VERIFICATION_BLOCK_RADIUS_METERS = 5000;
+
 /** Maximum distance (meters) for incident clustering via ST_ClusterDBSCAN */
 export const CLUSTER_RADIUS_METERS = 75;
 

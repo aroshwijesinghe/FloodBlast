@@ -7,6 +7,11 @@ export class TicketEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  /** Human-facing Master Ticket code, e.g. INC-2026-00042 */
+  @Index({ unique: true })
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  ticket_code: string;
+
   @Index()
   @Column({ type: 'enum', enum: IncidentCategory })
   category: IncidentCategory;
