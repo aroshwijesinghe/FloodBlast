@@ -271,5 +271,14 @@
   "Use the dashboard origin.": "கட்டுப்பாட்டுப் பலகையின் முகவரியைப் பயன்படுத்துங்கள்.",
   "Too many demo shelter streams.": "மாதிரித் தங்குமிடத் தரவு இணைப்புகள் அதிகமாக உள்ளன.",
   "Demo endpoint not found.": "மாதிரிச் சேவை முகவரி கிடைக்கவில்லை.",
-  "The demo service could not complete the request.": "மாதிரிச் சேவையால் கோரிக்கையை நிறைவேற்ற முடியவில்லை."
+  "The demo service could not complete the request.": "மாதிரிச் சேவையால் கோரிக்கையை நிறைவேற்ற முடியவில்லை.",
+  "Skip to sign-in": "உள்நுழைவுக்குச் செல்",
+  "Skip to main content": "முதன்மை உள்ளடக்கத்திற்குச் செல்",
+  "Skip to donor portal": "நன்கொடையாளர் தளத்திற்குச் செல்",
+  "Operations sections": "செயல்பாட்டுப் பிரிவுகள்",
+  "Pledge food, water, and medical supplies to verified shelters. Start with a +94 demo number.": "சரிபார்க்கப்பட்ட தங்குமிடங்களுக்கு உணவு, நீர், மருத்துவப் பொருட்களை உறுதியளியுங்கள். +94 மாதிரி எண்ணுடன் தொடங்குங்கள்.",
+  "Verification steps": "சரிபார்ப்புப் படிகள்",
+  "Enter mobile number": "கைப்பேசி எண்ணை உள்ளிடு",
+  "Confirm SMS code": "குறுஞ்செய்திக் குறியீட்டை உறுதிப்படுத்து",
+  "Pledge supplies": "பொருட்களை உறுதியளி"
 }
