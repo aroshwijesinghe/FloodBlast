@@ -2,8 +2,10 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IncidentEntity } from '../../database/entities/incident.entity';
+import { UserEntity } from '../../database/entities/user.entity';
 import { GisService } from '../gis/gis.service';
 import { TicketsService } from '../tickets/tickets.service';
+import { VerificationService } from '../verification/verification.service';
 import { CreateIncidentDto } from './dto/create-incident.dto';
 import { UpdateIncidentDto } from './dto/update-incident.dto';
 import { QueryIncidentsDto } from './dto/query-incidents.dto';
@@ -16,13 +18,19 @@ export class IncidentsService {
   constructor(
     @InjectRepository(IncidentEntity)
     private readonly incidentRepository: Repository<IncidentEntity>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
     private readonly gisService: GisService,
     private readonly ticketsService: TicketsService,
+    private readonly verificationService: VerificationService,
     private readonly nlpQueue: NlpQueue,
   ) {}
 
   async create(reporterId: string, dto: CreateIncidentDto): Promise<IncidentEntity> {
-    const adminLocation = await this.gisService.resolveLocation(dto.longitude, dto.latitude);
+    const reporter = await this.userRepository.findOne({ where: { id: reporterId } });
+    await this.verificationService.assertDeviceReportRateLimit(reporter?.device_id);
+
+    const adminLocation = await this.gisService.reverseGeocode(dto.latitude, dto.longitude);
     const point = {
       type: 'Point',
       coordinates: [dto.longitude, dto.latitude],

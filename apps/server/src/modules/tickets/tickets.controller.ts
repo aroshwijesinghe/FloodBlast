@@ -4,7 +4,10 @@ import { QueryTicketsDto } from './dto/query-tickets.dto';
 import { ClosureVoteDto } from './dto/closure-vote.dto';
 import { MergeTicketsDto } from './dto/merge-tickets.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { UserType } from '@floodblast/shared-types';
 
 @Controller('tickets')
 @UseGuards(JwtAuthGuard)
@@ -22,6 +25,8 @@ export class TicketsController {
   }
 
   @Post('merge')
+  @UseGuards(RolesGuard)
+  @Roles(UserType.TRUSTED, UserType.ADMIN)
   merge(@CurrentUser() user: any, @Body() dto: MergeTicketsDto) {
     return this.ticketsService.manualMerge(dto.source_ticket_id, dto.target_ticket_id, user.id);
   }
