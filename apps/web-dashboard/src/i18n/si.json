@@ -271,5 +271,14 @@
   "Use the dashboard origin.": "පාලක පුවරුවේ ලිපිනය භාවිත කරන්න.",
   "Too many demo shelter streams.": "මධ්‍යස්ථාන සඳහා ආදර්ශ දත්ත සම්බන්ධතා ගණන වැඩියි.",
   "Demo endpoint not found.": "ආදර්ශ සේවා ලිපිනය හමු නොවීය.",
-  "The demo service could not complete the request.": "ආදර්ශ සේවාවට ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය."
+  "The demo service could not complete the request.": "ආදර්ශ සේවාවට ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය.",
+  "Skip to sign-in": "පිවිසුම වෙත යන්න",
+  "Skip to main content": "ප්‍රධාන අන්තර්ගතය වෙත යන්න",
+  "Skip to donor portal": "පරිත්‍යාග පිවිසුම වෙත යන්න",
+  "Operations sections": "මෙහෙයුම් අංශ",
+  "Pledge food, water, and medical supplies to verified shelters. Start with a +94 demo number.": "තහවුරු කළ රැකවරණ මධ්‍යස්ථාන වෙත ආහාර, ජලය සහ වෛද්‍ය සැපයුම් පොරොන්දු වන්න. +94 ආදර්ශ අංකයකින් පටන් ගන්න.",
+  "Verification steps": "තහවුරු කිරීමේ පියවර",
+  "Enter mobile number": "ජංගම අංකය ඇතුළත් කරන්න",
+  "Confirm SMS code": "කෙටි පණිවිඩ කේතය තහවුරු කරන්න",
+  "Pledge supplies": "සැපයුම් පොරොන්දු වන්න"
 }

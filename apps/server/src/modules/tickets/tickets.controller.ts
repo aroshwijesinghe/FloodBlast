@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards } from '@ne
 import { TicketsService } from './tickets.service';
 import { QueryTicketsDto } from './dto/query-tickets.dto';
 import { ClosureVoteDto } from './dto/closure-vote.dto';
+import { MergeTicketsDto } from './dto/merge-tickets.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
@@ -18,6 +19,16 @@ export class TicketsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.ticketsService.findOne(id);
+  }
+
+  @Post('merge')
+  merge(@CurrentUser() user: any, @Body() dto: MergeTicketsDto) {
+    return this.ticketsService.manualMerge(dto.source_ticket_id, dto.target_ticket_id, user.id);
+  }
+
+  @Post('link-incident/:incidentId')
+  linkIncident(@Param('incidentId') incidentId: string) {
+    return this.ticketsService.linkOrCreateTicket(incidentId);
   }
 
   @Patch(':id/request-closure')
