@@ -1,26 +1,17 @@
 ---
-description: Standing git duty — commit/push to developer_c, merge to dev, sync with other agents
+description: FloodBlast git rules — feature branches off dev, only the git agent merges
 alwaysApply: true
 ---
 
-# Agent git workflow (FloodBlast)
+# Git (every FloodBlast agent)
 
-## After each discrete implementation
-1. Commit with a **meaningful, humanized** message focused on *why* (match existing style: `FR-REL-02 Label pledged progress…`, not robotic conventional-commit spam).
-2. Push to **`developer_c`** (tracks `origin/developer_c`). Stay on that branch for Dev C work.
-3. Never force-push. Never skip hooks. Do not amend pushed commits.
+Follow `AGENTS.md`, `company/WORKFLOW.md`, and the role file your custom instructions name. If no role is named, stop and ask. Do not pick a role yourself.
 
-## After considerable / milestone work
-- When several related commits form a coherent milestone, merge (or open a PR) into **`dev`** (`origin/dev`).
-- Prefer a PR if `dev` is protected or push fails. Do not force-push `dev`.
+- The integration branch is `dev`. Cut `feature/FB-###-slug`, `fix/FB-###-slug`, and `chore/board-FB-###` from the latest `origin/dev`.
+- A fresh clone starts on `main`, because that is GitHub's default. Day-to-day work still comes from `origin/dev`. `main` moves only when the owner asks for a release.
+- Do not commit to `dev`, `main`, `developer_c`, `developer_A`, or `developer-B`. Open a pull request into `dev`.
+- Only the git agent merges into `dev` or `main`. After a merge, that same agent may commit a follow-up on `dev` that changes only `company/BOARD.md`. No other direct commit to `dev` is in bounds.
+- Never force-push. Never skip hooks. Do not amend a pushed commit. Merge `origin/dev` into a feature branch that was already pushed; do not rebase it.
+- Commit messages start with the ticket id and say why: `FB-101 Send a one-tap SOS with GPS and no form`.
 
-## Before starting work and before merging
-Check parallel activity so agents do not stomp each other:
-- `git fetch` + recent commits on `developer_c`, `dev`, `developer_A`, `developer-B`, `main`
-- Other local branches / uncommitted files
-- Agent transcripts under `C:\Users\USER\.cursor\projects\c-Users-USER-Desktop-project-floodBlast\agent-transcripts` (cite as [title](uuid))
-
-## Coordination
-- Only commit when this standing duty applies or the user asks.
-- Leave unrelated untracked junk (e.g. `.srs_extract*`) uncommitted.
-- If unsure about branch ownership, stop and report — do not guess-push.
+The previous duty that pushed every session to `developer_c` is retired. That branch is already contained in `dev`.

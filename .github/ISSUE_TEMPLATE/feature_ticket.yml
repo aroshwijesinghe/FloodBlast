@@ -1,0 +1,104 @@
+name: Feature ticket
+description: One user outcome for FloodBlast, with acceptance criteria QA can run.
+title: "FB-XXX: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The PM opens this. The tech lead fills the design in a comment after the issue exists. Developers wait until the status is `ready`.
+
+        Apply labels after you submit (the forms do not attach labels, so a missing label cannot block creation): `type:feature` or `type:task`, `status:backlog`, `role:tech-lead`, and one `area:*`. The label list is in `company/WORKFLOW.md`.
+
+        Ticket ids are `FB-###`. `FB-101` through `FB-105` are reserved suggestions. SRS ids (`FR-…`, `NFR-…`) go in the field below, not in the title.
+
+  - type: input
+    id: ticket-id
+    attributes:
+      label: Ticket id
+      description: Next free FB-### from company/BOARD.md and the open issues. Children of a split use FB-###-1.
+      placeholder: FB-106
+    validations:
+      required: true
+
+  - type: input
+    id: parent
+    attributes:
+      label: Parent ticket
+      description: Leave empty for a parent. For a tech-lead child task, write the parent id (FB-120).
+      placeholder: FB-120
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where the change lives. Select every area this issue will actually touch.
+      multiple: true
+      options:
+        - mobile (apps/mobile, Flutter)
+        - server (apps/server, NestJS)
+        - web (apps/web-dashboard, Vite demo or EOC shell)
+        - ai (apps/ai-service, FastAPI)
+        - shared (packages/shared-types)
+        - infra (infrastructure, GitHub Actions, agent workflow)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: persona
+    attributes:
+      label: Persona
+      description: Who can tell that this is finished.
+      options:
+        - Citizen on the Flutter app
+        - Donor or operator on the Vite demo
+        - Field officer
+        - EOC admin on the web shell
+        - API client of Nest or the AI service
+        - The agent workflow itself
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What the person cannot do today, and where in the product. Name the surface (Flutter, Vite demo at localhost:5173, EOC App.tsx, Nest on port 3000, AI on port 8000).
+      placeholder: A citizen cannot send an urgent help report without walking the full incident form.
+    validations:
+      required: true
+
+  - type: input
+    id: srs
+    attributes:
+      label: SRS ids
+      description: FR- or NFR- ids from README.md. Write "none" for workflow or infra work.
+      placeholder: FR-REP-02, FR-USR-01
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkboxes QA will execute. Each line names an action and a visible or callable result. Include the failure you care about, and trilingual copy when the screen shows new text.
+      placeholder: |
+        - [ ] One control on the Flutter app sends a report without a description field.
+        - [ ] The payload includes latitude, longitude, a timestamp, and a fixed urgent-help description.
+        - [ ] A second tap while the first request is in flight does not create a second report.
+        - [ ] The control has a Sinhala, Tamil, and English label.
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Neighboring stubs this ticket must not absorb.
+      placeholder: Voice notes, photo upload, and push notifications.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes for the tech lead
+      description: Constraints you already know (offline, demo API versus Nest, zero-login). Leave the file list to the tech lead.
+      placeholder: Text and GPS must succeed even when a later photo upload does not.

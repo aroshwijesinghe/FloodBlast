@@ -1,0 +1,113 @@
+name: Bug report
+description: A failed acceptance criterion, or a defect the owner reported.
+title: "FB-XXX: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        QA opens this when a criterion fails. The PM opens it when the owner reports a defect.
+
+        Apply labels after you submit: `type:bug`, `status:changes-requested` (QA, blocking the parent) or `status:backlog` (not blocking an open pull request), `role:developer` or `role:pm`, and one `area:*`.
+
+        A bug that blocks the parent is fixed on the parent's `feature/` or `fix/` branch. Do not open a second feature branch for it.
+
+  - type: input
+    id: ticket-id
+    attributes:
+      label: Ticket id
+      description: Next free FB-###. If you cannot see the open issues, write "PM to assign" and say so in a comment.
+      placeholder: FB-130
+    validations:
+      required: true
+
+  - type: input
+    id: parent
+    attributes:
+      label: Found while testing
+      description: Parent ticket id and pull request URL. Write "none" when the owner found this outside a ticket.
+      placeholder: "FB-120-1, https://github.com/aroshwijesinghe/floodblast/pull/00"
+    validations:
+      required: true
+
+  - type: input
+    id: sha
+    attributes:
+      label: Commit tested
+      description: Full or short SHA of the pull request head you ran.
+      placeholder: abc1234
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - mobile (apps/mobile, Flutter)
+        - server (apps/server, NestJS)
+        - web (apps/web-dashboard, Vite demo or EOC shell)
+        - ai (apps/ai-service, FastAPI)
+        - shared (packages/shared-types)
+        - infra (infrastructure, GitHub Actions, agent workflow)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Flutter (flutter run)
+        - Vite demo (npm run dev:web, /api/demo)
+        - EOC shell (App.tsx)
+        - Nest (port 3000)
+        - AI service (port 8000)
+        - Unit checks only
+    validations:
+      required: true
+
+  - type: textarea
+    id: criterion
+    attributes:
+      label: Acceptance criterion
+      description: Copy the failed line verbatim. Write "owner report" when there is no ticket criterion yet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you did, including the command or the screen, and the data you used.
+      placeholder: |
+        1. Checked out the PR branch at the SHA above.
+        2. Ran npm run dev:web.
+        3. Pledged 151 lunch packs against a request that had 150 remaining.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+
+  - type: textarea
+    id: fix-criteria
+    attributes:
+      label: Acceptance criteria for the fix
+      description: What QA will retest. Include the original failed line and any neighbor it could disturb.
+      placeholder: |
+        - [ ] A pledge larger than the remaining balance is rejected and the balance is unchanged.
+        - [ ] The original passing pledge cases still pass node --test demo-api/relief.test.mjs.
+    validations:
+      required: true

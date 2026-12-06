@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Company workflow
+    url: https://github.com/aroshwijesinghe/floodblast/blob/dev/company/WORKFLOW.md
+    about: How the PM, tech lead, developer, QA, and git agent hand work into the dev branch.
