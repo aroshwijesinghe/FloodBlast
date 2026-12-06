@@ -1,9 +1,11 @@
 import { LanguageSwitcher } from "../components/shared/LanguageSwitcher";
 import { useTranslation } from "../i18n";
 import { useState, type FormEvent } from "react";
+import { Waves } from "lucide-react";
 import { demoRequest } from "./api";
 import { ReliefBoard } from "./ReliefBoard";
 import { DonorHistory } from "./DonorHistory";
+import "../operations.css";
 import "./humanitarian.css";
 
 type Donor = { phone: string; token: string };
@@ -19,6 +21,7 @@ export function DonorPortal() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
+  const step = donor ? 3 : challenge ? 2 : 1;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,23 +52,39 @@ export function DonorPortal() {
   }
 
   return (
-    <main className="workspace">
-      <div className="work-body humanitarian">
-        <div className="donor-toolbar">
-          <a className="human-link" href="/login">{t("Operations sign-in")}</a>
-          <LanguageSwitcher />
+    <main className="workspace donor-shell">
+      <a className="skip-link" href="#donor-main">{t("Skip to donor portal")}</a>
+      <header>
+        <div className="fb-brand">
+          <span><Waves size={25} /></span> FloodBlast
         </div>
-        <h1>{t("Donor portal")}</h1>
+        <div className="header-actions">
+          <LanguageSwitcher />
+          <a className="human-link" href="/login">{t("Operations sign-in")}</a>
+        </div>
+      </header>
+      <div className="work-body humanitarian" id="donor-main">
+        <div className="donor-hero">
+          <h1>{t("Donor portal")}</h1>
+          <p>{t("Pledge food, water, and medical supplies to verified shelters. Start with a +94 demo number.")}</p>
+        </div>
         {donor ? (
           <section className="human-panel">
             <p>{t("Verified demo donor")}</p>
             <strong>{donor.phone}</strong>
-            <button type="button" className="human-action" onClick={signOut}>{t("Sign out")}</button>
+            <div className="human-actions">
+              <button type="button" className="human-action" onClick={signOut}>{t("Sign out")}</button>
+            </div>
           </section>
         ) : (
           <section className="human-panel">
             <h2>{t("Verify your phone number")}</h2>
             <p>{t("Use a sample +94 number for this local demo. The SMS simulator displays your code here.")}</p>
+            <ol className="otp-steps" aria-label={t("Verification steps")}>
+              <li aria-current={step === 1 ? "step" : undefined}><span>1</span>{t("Enter mobile number")}</li>
+              <li aria-current={step === 2 ? "step" : undefined}><span>2</span>{t("Confirm SMS code")}</li>
+              <li aria-current={step === 3 ? "step" : undefined}><span>3</span>{t("Pledge supplies")}</li>
+            </ol>
             <form onSubmit={submit} className="human-form">
               {challenge ? (
                 <>
