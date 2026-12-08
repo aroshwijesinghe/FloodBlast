@@ -1,5 +1,142 @@
-# FloodBlast — Disaster Management Platform for Sri Lanka
-## Software Requirements Specification & Feature Checklist
+# FloodBlast
+
+Offline-first disaster management for Sri Lanka: citizens report incidents on a weak network, responders coordinate relief, and the emergency operations center watches one map.
+
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![React](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![NestJS](https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20PostGIS-4169E1?logo=postgresql&logoColor=white)](https://postgis.net)
+[![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Arosh Wijesinghe** · AI undergraduate, University of Moratuwa · [@aroshwijesinghe](https://github.com/aroshwijesinghe)
+
+## What it does
+
+FloodBlast is a disaster-management monorepo for floods and other emergencies across Sri Lanka. A report starts as a few kilobytes of text and GPS so it can leave the phone on a poor connection. Voice notes and photos follow when the network allows. The NestJS API stores incidents in PostgreSQL with PostGIS, clusters nearby reports, and scores community verification. A React dashboard gives the emergency operations center incidents, relief, shelters, and local contacts. A Flutter app keeps drafts in SQLite and syncs them later.
+
+## Key features
+
+- **Mobile reporting.** Flutter 3 app using BLoC and Drift. Screens and repositories cover anonymous and officer sign-in, the incident map, multi-step reports (category, description, photo, victims), emergency contacts with a one-tap dialer, relief, safe places, road hazards, tickets, and proximity verification.
+- **EOC dashboard.** React 18, Vite, TypeScript, and Tailwind, with Sinhala, Tamil, and English strings. `npm run dev:web` opens a local operations demo for incidents, relief, shelters, and contacts. `MapDashboard` renders category-filtered incident markers on Google Maps when `VITE_GOOGLE_MAPS_KEY` is set.
+- **API.** NestJS 10 on Fastify with TypeORM: device authentication and JWT, incidents, GIS lookups, weighted verification with time decay, master tickets, emergency contacts, cursor-based sync, and Socket.IO rooms by district.
+- **Relief and shelters.** Food-queue and pledge views, shelter occupancy, and shared donation, relief, and safe-place types.
+- **Forecasting and language tools.** `main.py` mounts `POST /forecast/resources`, a 24-hour meal and drinking-water estimate for a district flood scenario. The service tree also contains hazard classification, victim-count extraction, Whisper transcription, semantic deduplication, and an incident summarizer. Phase 5 of the checklist tracks connecting those modules.
+- **Local infrastructure.** Docker Compose runs PostgreSQL 16 with PostGIS 3.4, Redis 7, and MinIO. Kubernetes manifests, nginx, SQL seed data, architecture notes, and an OpenAPI description live in the repo.
+
+## Tech stack
+
+| Layer | In this repo |
+| --- | --- |
+| Mobile | Flutter 3, Dart, BLoC, Drift (SQLite), Google Maps |
+| Web | React 18, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, Socket.IO client |
+| API | NestJS 10, Fastify, TypeORM, Socket.IO |
+| Data | PostgreSQL 16, PostGIS 3.4, Redis 7, MinIO |
+| Language tools | Python 3.11, FastAPI, Whisper, sentence-transformers |
+| Infra | Docker Compose, Kubernetes, nginx |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20+ and npm
+- Docker and Docker Compose (`npm run docker:up` calls `docker-compose`)
+- Flutter 3 (`sdk: >=3.0.0 <4.0.0` in `apps/mobile/pubspec.yaml`) to run the mobile app
+- Python 3.11 to run the AI service
+
+### Web dashboard
+
+From the repository root:
+
+```bash
+npm install
+npm run dev:web
+```
+
+Vite serves the operations demo at [http://localhost:5173](http://localhost:5173). The login screen includes a demo account:
+
+- Email: `officer@floodblast.test`
+- Password: `FloodDemo24!`
+
+For the Google Maps dashboard, copy `apps/web-dashboard/.env.example` to `apps/web-dashboard/.env` and set `VITE_GOOGLE_MAPS_KEY`.
+
+### API and data stores
+
+```bash
+npm run docker:up
+```
+
+That command runs `docker-compose up -d` in `infrastructure/` and starts:
+
+| Service | Port | Credentials |
+| --- | --- | --- |
+| PostgreSQL 16 + PostGIS 3.4 | 5432 | user `floodblast_user`, password `floodblast_dev_password`, database `floodblast` |
+| Redis 7 | 6379 | no password in the dev Compose file |
+| MinIO | 9000 (API), 9001 (console) | `floodblast_minio` / `floodblast_minio_secret` |
+
+```bash
+cp apps/server/.env.example apps/server/.env
+```
+
+Set the database fields in `apps/server/.env` to the Compose user above (`DB_USER=floodblast_user`, `DB_PASSWORD=floodblast_dev_password`, `DB_NAME=floodblast`, `DB_HOST=localhost`, `DB_PORT=5432`). The checked-in example uses a different user and password.
+
+```bash
+npm run build --workspace=@floodblast/shared-types
+npm run dev:server
+```
+
+The API listens on port 3000. Stop the data stores with `npm run docker:down`.
+
+### AI service
+
+```bash
+cd apps/ai-service
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+`npm run dev:ai` from the root runs the same app. The dashboard proxies `/api/forecast` to `http://127.0.0.1:8000/forecast/resources`. Optional Redis and Postgres settings are in `apps/ai-service/.env.example`. The forecast route runs from the request body alone.
+
+The container image in `apps/ai-service/Dockerfile` listens on port 8001.
+
+### Mobile app
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run
+```
+
+### API tests
+
+```bash
+npm test --workspace=server
+```
+
+## Project structure
+
+```text
+apps/mobile/            Flutter client (BLoC, Drift, Google Maps)
+apps/web-dashboard/     React EOC dashboard
+apps/server/            NestJS API
+apps/ai-service/        FastAPI forecasting and language modules
+packages/shared-types/  Shared TypeScript enums, interfaces, and constants
+infrastructure/         Docker Compose, Kubernetes, nginx, SQL seed
+docs/                   ADRs, OpenAPI, hosting audit, runbooks
+```
+
+- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+- HTTP contract: [docs/api/openapi.yaml](docs/api/openapi.yaml)
+- Decisions: [docs/adr](docs/adr)
+- Runbooks: [docs/runbooks](docs/runbooks)
+
+## Software requirements specification
+
+The checklist below is the project specification. Checked items in [Implementation status](#5-implementation-status-checklist) are present in the tree. Unchecked items are still specified work.
 
 > **Core Philosophy:** *Text & Location First → Voice Second → Images Third → Videos Last*  
 > Designed for life-saving resilience under extreme conditions: weak 2G/EDGE connectivity, prolonged blackouts, and high-stress disaster environments across Sri Lanka.
@@ -304,3 +441,10 @@ To encourage continuous and accurate community participation, the platform intro
 - [ ] Train/Fine-tune lightweight text classifier for disaster severity
 - [ ] Connect local SMS Gateway (Dialog Ideamart / SLT-Mobitel) for internet blackouts
 - [ ] Conduct field testing under simulated 2G conditions
+
+
+## License
+
+FloodBlast is released under the [MIT License](LICENSE).
+
+Copyright (c) 2026 Arosh Wijesinghe.
