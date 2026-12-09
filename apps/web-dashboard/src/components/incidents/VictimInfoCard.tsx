@@ -1,4 +1,3 @@
-import React from 'react';
 import { IVictimReport } from '../../types/interfaces';
 import { Baby, Users, HeartPulse, PersonStanding } from 'lucide-react';
 

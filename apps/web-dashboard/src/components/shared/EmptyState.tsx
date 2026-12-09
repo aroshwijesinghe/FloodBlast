@@ -1,4 +1,3 @@
-import React from 'react';
 import { Inbox } from 'lucide-react';
 
 export const EmptyState = ({ message = 'No data available' }: { message?: string }) => {

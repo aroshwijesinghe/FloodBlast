@@ -1,4 +1,3 @@
-import React from 'react';
 import { Bell, User } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { ConnectionStatusBar } from '../shared/ConnectionStatusBar';

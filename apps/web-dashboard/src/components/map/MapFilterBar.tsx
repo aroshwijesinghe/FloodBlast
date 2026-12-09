@@ -1,4 +1,3 @@
-import React from 'react';
 import { IncidentCategory } from '../../types/enums';
 
 export const MapFilterBar = () => {

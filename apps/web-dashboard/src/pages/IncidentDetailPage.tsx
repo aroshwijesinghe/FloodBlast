@@ -1,4 +1,3 @@
-import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { IncidentDetail } from '../components/incidents/IncidentDetail';
 import { ArrowLeft } from 'lucide-react';

@@ -28,7 +28,7 @@ export function FacilityBadges({ description }: { description?: string }) {
             border: "1px solid #888",
           }}
         >
-          {key.replaceAll("_", " ")}
+          {key.replace(/_/g, " ")}
         </span>
       ))}
     </div>

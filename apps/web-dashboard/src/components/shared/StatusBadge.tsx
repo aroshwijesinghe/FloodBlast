@@ -1,4 +1,3 @@
-import React from 'react';
 import { IncidentStatus } from '../../types/enums';
 import { clsx } from 'clsx';
 
