@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { APIProvider, Map } from '@vis.gl/react-google-maps';
 import { useMapStore } from '../../store/mapStore';
 import { useIncidentMarkers } from '../../hooks/useIncidents';
@@ -19,8 +19,8 @@ export const MapDashboard = () => {
       <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_KEY || ''}>
         <MapFilterBar />
         <Map
-          defaultCenter={center}
-          defaultZoom={zoom}
+          center={center}
+          zoom={zoom}
           onCenterChanged={(e: any) => setCenter(e.detail.center)}
           onZoomChanged={(e: any) => setZoom(e.detail.zoom)}
           mapId="DEMO_MAP_ID"

@@ -1,6 +1,6 @@
 import { 
   UserType, IncidentCategory, IncidentSeverity, IncidentStatus,
-  VerificationVote, TicketStatus, MediaType, ReliefRequestType, MealType 
+  VerificationVote
 } from './enums';
 
 export interface GeoPoint {

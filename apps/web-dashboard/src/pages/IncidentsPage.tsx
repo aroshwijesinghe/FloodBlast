@@ -1,4 +1,3 @@
-import React from 'react';
 import { IncidentList } from '../components/incidents/IncidentList';
 
 export const IncidentsPage = () => {

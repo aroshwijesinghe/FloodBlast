@@ -1,4 +1,3 @@
-import React from 'react';
 import { useIncidentDetail } from '../../hooks/useIncidentDetail';
 import { LoadingSpinner } from '../shared/LoadingSpinner';
 import { StatusBadge } from '../shared/StatusBadge';
@@ -30,7 +29,7 @@ export const IncidentDetail = ({ id }: { id: string }) => {
               <div className="flex flex-wrap items-center gap-4 mt-2 text-gray-500 text-sm">
                 <div className="flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
-                  {incident.district} > {incident.dsDivision} > {incident.gnDivision}
+                  {incident.district} &gt; {incident.dsDivision} &gt; {incident.gnDivision}
                 </div>
                 <div className="flex items-center gap-1">
                   <Clock className="w-4 h-4" />

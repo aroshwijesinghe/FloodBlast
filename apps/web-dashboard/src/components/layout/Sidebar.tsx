@@ -1,15 +1,26 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Map, AlertTriangle, PhoneCall, Shield, Settings } from 'lucide-react';
+import {
+  Map,
+  AlertTriangle,
+  PhoneCall,
+  Shield,
+  Settings,
+  HeartHandshake,
+  Utensils,
+  ScrollText,
+} from 'lucide-react';
 import { clsx } from 'clsx';
 
 export const Sidebar = () => {
   const links = [
     { to: '/', icon: Map, label: 'Map Dashboard' },
     { to: '/incidents', icon: AlertTriangle, label: 'Incidents' },
-    { to: '/contacts', icon: PhoneCall, label: 'Emergency Contacts' },
+    { to: '/relief', icon: Utensils, label: 'Relief' },
+    { to: '/donors', icon: HeartHandshake, label: 'Donors' },
     { to: '/safe-places', icon: Shield, label: 'Safe Places' },
-    { to: '/admin', icon: Settings, label: 'Admin' },
+    { to: '/admin', icon: Settings, label: 'EOC Admin' },
+    { to: '/audit', icon: ScrollText, label: 'Audit Log' },
+    { to: '/contacts', icon: PhoneCall, label: 'Emergency Contacts' },
   ];
 
   return (
@@ -22,10 +33,12 @@ export const Sidebar = () => {
           <NavLink
             key={link.to}
             to={link.to}
-            className={({ isActive }) => clsx(
-              'flex items-center px-4 py-3 rounded-lg transition-colors',
-              isActive ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800'
-            )}
+            className={({ isActive }) =>
+              clsx(
+                'flex items-center px-4 py-3 rounded-lg transition-colors min-h-[48px]',
+                isActive ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800',
+              )
+            }
           >
             <link.icon className="w-5 h-5 mr-3" />
             {link.label}

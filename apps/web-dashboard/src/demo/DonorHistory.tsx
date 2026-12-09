@@ -36,7 +36,10 @@ export function DonorHistory({ token, revision }: { token: string; revision: num
         {rows?.map((row) => (
           <li className="human-card" key={row.id}>
             <h3>{t(row.name)} · {t(row.district)}</h3>
-            <p>{row.quantity} {t(row.unit)} · {t(row.status.replace(/_/g, " "))}</p>
+            <p>{row.quantity} {t(row.unit)}</p>
+            <span className="status-chip" data-status={row.status.toLowerCase().replace(/[_\s]+/g, "-")}>
+              {t(row.status.replace(/_/g, " "))}
+            </span>
             <time dateTime={row.createdAt}>{new Intl.DateTimeFormat(language, {
               dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo",
             }).format(new Date(row.createdAt))}</time>

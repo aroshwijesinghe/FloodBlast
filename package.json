@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "floodblast",
   "private": true,
   "workspaces": ["apps/*", "packages/*"],

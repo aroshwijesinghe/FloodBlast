@@ -1,4 +1,3 @@
-import React from 'react';
 import { CONSTANTS } from '../types/constants';
 import { EmergencyNumberCard } from '../components/contacts/EmergencyNumberCard';
 import { ContactsTable } from '../components/contacts/ContactsTable';

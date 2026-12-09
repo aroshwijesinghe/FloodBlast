@@ -73,6 +73,7 @@ CREATE INDEX idx_users_location ON users USING GIST(last_known_location);
 -- ─── Tickets (Master container for disaster events) ─────────────────────────────
 CREATE TABLE tickets (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  ticket_code VARCHAR(32) UNIQUE,
   category incident_category NOT NULL,
   status ticket_status NOT NULL DEFAULT 'OPEN',
   centroid GEOMETRY(Point, 4326),

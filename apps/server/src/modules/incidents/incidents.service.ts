@@ -1,28 +1,42 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IncidentEntity } from '../../database/entities/incident.entity';
+import { UserEntity } from '../../database/entities/user.entity';
 import { GisService } from '../gis/gis.service';
+import { TicketsService } from '../tickets/tickets.service';
+import { VerificationService } from '../verification/verification.service';
 import { CreateIncidentDto } from './dto/create-incident.dto';
 import { UpdateIncidentDto } from './dto/update-incident.dto';
 import { QueryIncidentsDto } from './dto/query-incidents.dto';
+import { NlpQueue } from '../../queues/nlp.queue';
 
 @Injectable()
 export class IncidentsService {
+  private readonly logger = new Logger(IncidentsService.name);
+
   constructor(
     @InjectRepository(IncidentEntity)
     private readonly incidentRepository: Repository<IncidentEntity>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
     private readonly gisService: GisService,
+    private readonly ticketsService: TicketsService,
+    private readonly verificationService: VerificationService,
+    private readonly nlpQueue: NlpQueue,
   ) {}
 
   async create(reporterId: string, dto: CreateIncidentDto): Promise<IncidentEntity> {
-    const adminLocation = await this.gisService.resolveLocation(dto.longitude, dto.latitude);
+    const reporter = await this.userRepository.findOne({ where: { id: reporterId } });
+    await this.verificationService.assertDeviceReportRateLimit(reporter?.device_id);
+
+    const adminLocation = await this.gisService.reverseGeocode(dto.latitude, dto.longitude);
     const point = {
       type: 'Point',
       coordinates: [dto.longitude, dto.latitude],
     };
 
-    const incident = this.incidentRepository.create({
+    let incident = this.incidentRepository.create({
       ...dto,
       reporter_id: reporterId,
       location: point as any,
@@ -31,7 +45,21 @@ export class IncidentsService {
       district: adminLocation?.district,
     });
 
-    return this.incidentRepository.save(incident);
+    incident = await this.incidentRepository.save(incident);
+
+    try {
+      const ticket = await this.ticketsService.linkOrCreateTicket(incident.id);
+      incident.ticket_id = ticket.id;
+    } catch (err) {
+      this.logger.warn(`Ticket link failed (non-blocking): ${(err as Error).message}`);
+    }
+
+    // AI triage is async — never block SOS acknowledgement
+    void this.nlpQueue.enqueueIncidentText(incident.id, dto.description).catch((err) => {
+      this.logger.warn(`NLP enqueue failed: ${(err as Error).message}`);
+    });
+
+    return this.findOne(incident.id);
   }
 
   async findAll(query: QueryIncidentsDto): Promise<IncidentEntity[]> {
@@ -49,7 +77,7 @@ export class IncidentsService {
 
     if (query.minLat && query.maxLat && query.minLng && query.maxLng) {
       qb.andWhere(
-        `ST_Intersects(incident.location, ST_MakeEnvelope(:minLng, :minLat, :maxLng, :maxLat, 4326))`
+        `ST_Intersects(incident.location, ST_MakeEnvelope(:minLng, :minLat, :maxLng, :maxLat, 4326))`,
       ).setParameters({
         minLng: parseFloat(query.minLng),
         minLat: parseFloat(query.minLat),
@@ -71,19 +99,18 @@ export class IncidentsService {
   }
 
   async findNearby(lat: number, lng: number, radius: number): Promise<any[]> {
-    const result = await this.incidentRepository.query(
-      `SELECT * FROM find_nearby_incidents($1, $2, $3)`,
-      [lng, lat, radius]
-    );
-    return result;
+    return this.incidentRepository.query(`SELECT * FROM find_nearby_incidents($1, $2, $3)`, [
+      lng,
+      lat,
+      radius,
+    ]);
   }
 
   async findClusters(category: string, hours: number = 24): Promise<any[]> {
-    const result = await this.incidentRepository.query(
-      `SELECT * FROM cluster_incidents($1, $2)`,
-      [category, hours]
-    );
-    return result;
+    return this.incidentRepository.query(`SELECT * FROM cluster_incidents($1, $2)`, [
+      category,
+      hours,
+    ]);
   }
 
   async update(id: string, dto: UpdateIncidentDto): Promise<IncidentEntity> {

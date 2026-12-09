@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
-import { UserType, TrustedRole } from '@floodblast/shared-types';
+import { UserType, TrustedUserRole } from '@floodblast/shared-types';
 import { Point } from 'geojson';
 
 @Entity('users')
@@ -21,8 +21,8 @@ export class UserEntity {
   @Column({ type: 'varchar', length: 20, nullable: true })
   nic_number: string;
 
-  @Column({ type: 'enum', enum: TrustedRole, nullable: true })
-  trusted_role: TrustedRole;
+  @Column({ type: 'enum', enum: TrustedUserRole, nullable: true })
+  trusted_role: TrustedUserRole;
 
   @Column({ type: 'varchar', length: 100, nullable: true })
   trusted_badge_id: string;

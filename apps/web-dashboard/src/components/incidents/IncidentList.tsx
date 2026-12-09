@@ -1,4 +1,3 @@
-import React from 'react';
 import { useIncidents } from '../../hooks/useIncidents';
 import { LoadingSpinner } from '../shared/LoadingSpinner';
 import { EmptyState } from '../shared/EmptyState';

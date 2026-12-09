@@ -31,6 +31,10 @@ export enum TrustedUserRole {
   IRRIGATION_OFFICER = 'IRRIGATION_OFFICER',
 }
 
+/** Alias used by Nest entities and older imports */
+export const TrustedRole = TrustedUserRole;
+export type TrustedRole = TrustedUserRole;
+
 // ─── Incident Types ─────────────────────────────────────────────────────────────
 
 /** Categories of natural disasters / incidents */

@@ -28,15 +28,24 @@ export type ReliefRequest = {
   window?: string;
 };
 
+function statusSlug(status: string) {
+  return status.toLowerCase().replace(/[_\s]+/g, "-");
+}
+
 function ReliefProgress({ request }: { request: ReliefRequest }) {
   const { t } = useTranslation();
+  const fill = request.remaining <= 0
+    ? "open"
+    : request.pledged / Math.max(request.required, 1) < 0.5
+      ? "tight"
+      : "open";
   return (
-    <div className="relief-progress">
+    <div className="relief-progress" data-fill={fill}>
       <progress max={request.required} value={request.pledged} aria-label={t("{name} pledged quantity", { name: t(request.name) })} />
       <dl>
         <div><dt>{t("Required")}</dt><dd>{request.required}</dd></div>
         <div><dt>{t("Pledged")}</dt><dd>{request.pledged}</dd></div>
-        <div><dt>{t("Remaining unmet")}</dt><dd>{request.remaining}</dd></div>
+        <div><dt>{t("Remaining unmet")}</dt><dd className={request.remaining > 0 ? "unmet" : undefined}>{request.remaining}</dd></div>
       </dl>
     </div>
   );
@@ -151,7 +160,7 @@ export function ReliefBoard({ token, operator, onPledge }: { token?: string; ope
             <h3>{t(request.name)}</h3>
             <p>{t(request.district)} · {t(request.unit)}</p>
             {request.destination && <p>{t(request.destination)}</p>}
-            <small>{t(request.status.replace(/_/g, " "))}</small>
+            <span className="status-chip" data-status={statusSlug(request.status)}>{t(request.status.replace(/_/g, " "))}</span>
             <ReliefProgress request={request} />
             {token && <PledgeForm request={request} token={token} onUpdate={update} />}
             {operator && request.remaining === 0 && request.allocations?.map((allocation) => (

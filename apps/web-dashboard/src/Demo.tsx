@@ -10,6 +10,8 @@ import {
   EyeOff,
   KeyRound,
   Layers,
+  LayoutDashboard,
+  CloudRain,
   LogOut,
   Package,
   Radio,
@@ -177,6 +179,9 @@ function Brand() {
     </div>
   );
 }
+function statusSlug(status: string) {
+  return status.toLowerCase().replace(/\s+/g, "-");
+}
 async function digest(value: string) {
   const data = await crypto.subtle.digest(
     "SHA-256",
@@ -218,11 +223,12 @@ function Login({ enter }: { enter: (name: string) => void }) {
   }
   return (
     <main className="login">
+      <a className="skip-link" href="#login-form">{t("Skip to sign-in")}</a>
       <header>
         <Brand />
         <div className="header-actions">
           <LanguageSwitcher />
-          <small><i /> {t("Development workspace")}</small>
+          <small className="live-dot"><i /> {t("Development workspace")}</small>
         </div>
       </header>
       <div className="login-grid">
@@ -236,7 +242,7 @@ function Login({ enter }: { enter: (name: string) => void }) {
                 ? "Create a local development account."
                 : "Sign in to your operations workspace.")}
             </p>
-            <form onSubmit={submit}>
+            <form id="login-form" onSubmit={submit}>
               <label>
                 {t("Email address")}
                 <input
@@ -354,9 +360,11 @@ function Workspace({ leave }: { leave: () => void }) {
       .join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
   const icons = [Activity, Package, Layers, Radio];
+  const navIcons = { Overview: LayoutDashboard, Incidents: Activity, Relief: Package, Shelters: Layers, Contacts: Radio };
   const forecast = path === "forecast";
   return (
     <main className="workspace">
+      <a className="skip-link" href="#workspace-main">{t("Skip to main content")}</a>
       <header>
         <Brand />
         <div className="header-actions">
@@ -366,20 +374,23 @@ function Workspace({ leave }: { leave: () => void }) {
           </button>
         </div>
       </header>
-      <nav>
-        {["Overview", ...sections].map((s) => (
+      <nav aria-label={t("Operations sections")}>
+        {(["Overview", ...sections] as const).map((s) => {
+          const Icon = navIcons[s];
+          return (
           <a
             key={s}
             href={s === "Overview" ? "/" : "/" + s.toLowerCase()}
             aria-current={!forecast && s === (section || "Overview") ? "page" : undefined}
           >
-            {t(s)}
+            <Icon size={16} aria-hidden="true" />{t(s)}
           </a>
-        ))}
-        <a href="/forecast" aria-current={forecast ? "page" : undefined}>{t("Forecast")}</a>
+          );
+        })}
+        <a href="/forecast" aria-current={forecast ? "page" : undefined}><CloudRain size={16} aria-hidden="true" />{t("Forecast")}</a>
       </nav>
-      <div className="work-body">
-        <small>
+      <div className="work-body" id="workspace-main">
+        <small className="live-dot">
           <i /> {t("Local demo workspace")}
         </small>
         <h1>{t(forecast ? "District forecasting" : section || "Operations overview")}</h1>
@@ -407,12 +418,13 @@ function Workspace({ leave }: { leave: () => void }) {
         ) : (
           <div className="tools">
             <input
+              type="search"
               aria-label={t("Search records")}
               placeholder={t("Search name or district")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button className="primary" onClick={() => setAdding(!adding)}>
+            <button className="primary" aria-expanded={adding} onClick={() => setAdding(!adding)}>
               {t(adding ? "Cancel" : "+ Add record")}
             </button>
           </div>
@@ -433,7 +445,7 @@ function Workspace({ leave }: { leave: () => void }) {
         {!forecast && <div className="records">
           {visibleRecords.map((r) => (
             <article key={r.id}>
-              <ClipboardList />
+              <ClipboardList aria-hidden="true" />
               <div>
                 <small>{recordText(r, r.district)}</small>
                 <h3>{recordText(r, r.name)}</h3>
@@ -441,6 +453,8 @@ function Workspace({ leave }: { leave: () => void }) {
               </div>
               {section ? (
                 <select
+                  className="status-chip"
+                  data-status={statusSlug(r.status)}
                   aria-label={t("Status for {name}", { name: recordText(r, r.name) })}
                   value={r.status}
                   onChange={(e) =>
@@ -457,11 +471,11 @@ function Workspace({ leave }: { leave: () => void }) {
                   ))}
                 </select>
               ) : (
-                <span>{t(r.status)}</span>
+                <span className="status-chip" data-status={statusSlug(r.status)}>{t(r.status)}</span>
               )}
             </article>
           ))}
-          {visibleRecords.length === 0 && <p>{t("No matching records.")}</p>}
+          {visibleRecords.length === 0 && <p className="records-empty">{t("No matching records.")}</p>}
         </div>}
       </div>
     </main>
