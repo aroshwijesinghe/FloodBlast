@@ -1,4 +1,3 @@
-import React from 'react';
 import { AdvancedMarker } from '@vis.gl/react-google-maps';
 import { IMapMarker } from '../../types/interfaces';
 import { IncidentCategory } from '../../types/enums';

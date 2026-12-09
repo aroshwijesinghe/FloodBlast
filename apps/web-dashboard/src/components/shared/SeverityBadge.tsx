@@ -1,4 +1,3 @@
-import React from 'react';
 import { IncidentSeverity } from '../../types/enums';
 import { clsx } from 'clsx';
 
