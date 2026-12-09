@@ -10,6 +10,8 @@ import {
   EyeOff,
   KeyRound,
   Layers,
+  LayoutDashboard,
+  CloudRain,
   LogOut,
   Package,
   Radio,
@@ -358,6 +360,7 @@ function Workspace({ leave }: { leave: () => void }) {
       .join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
   const icons = [Activity, Package, Layers, Radio];
+  const navIcons = { Overview: LayoutDashboard, Incidents: Activity, Relief: Package, Shelters: Layers, Contacts: Radio };
   const forecast = path === "forecast";
   return (
     <main className="workspace">
@@ -372,16 +375,19 @@ function Workspace({ leave }: { leave: () => void }) {
         </div>
       </header>
       <nav aria-label={t("Operations sections")}>
-        {["Overview", ...sections].map((s) => (
+        {(["Overview", ...sections] as const).map((s) => {
+          const Icon = navIcons[s];
+          return (
           <a
             key={s}
             href={s === "Overview" ? "/" : "/" + s.toLowerCase()}
             aria-current={!forecast && s === (section || "Overview") ? "page" : undefined}
           >
-            {t(s)}
+            <Icon size={16} aria-hidden="true" />{t(s)}
           </a>
-        ))}
-        <a href="/forecast" aria-current={forecast ? "page" : undefined}>{t("Forecast")}</a>
+          );
+        })}
+        <a href="/forecast" aria-current={forecast ? "page" : undefined}><CloudRain size={16} aria-hidden="true" />{t("Forecast")}</a>
       </nav>
       <div className="work-body" id="workspace-main">
         <small className="live-dot">
@@ -412,12 +418,13 @@ function Workspace({ leave }: { leave: () => void }) {
         ) : (
           <div className="tools">
             <input
+              type="search"
               aria-label={t("Search records")}
               placeholder={t("Search name or district")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button className="primary" onClick={() => setAdding(!adding)}>
+            <button className="primary" aria-expanded={adding} onClick={() => setAdding(!adding)}>
               {t(adding ? "Cancel" : "+ Add record")}
             </button>
           </div>
