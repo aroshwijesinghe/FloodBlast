@@ -1,0 +1,100 @@
+:is(.workspace, .login) {
+  --surface: #fff;
+  --ink: #1d1d1f;
+  --accent: #005eb8;
+  --line: #d7d9df;
+  --card-shadow: 0 1px 2px #15182308, 0 8px 28px -18px #15182338;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  background: radial-gradient(ellipse at 80% 0%, #e8f0fa, transparent 44rem), #f5f5f7;
+}
+.workspace > header {
+  background: rgb(245 245 247 / 92%);
+  backdrop-filter: saturate(150%) blur(16px);
+}
+.workspace > nav {
+  padding: 5px;
+  gap: 3px;
+  border: 1px solid #dadce3;
+  border-radius: 18px;
+  background: rgb(231 233 239 / 92%);
+  backdrop-filter: saturate(150%) blur(16px);
+}
+.workspace nav a {
+  flex: 1;
+  color: #404551;
+  border-radius: 13px;
+}
+.workspace nav a:hover { background: #ffffff80; }
+.workspace nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #15223824;
+}
+.workspace nav a::after { display: none; }
+
+.workspace :is(.disaster-map, .human-panel, .records, .metrics button),
+.login .login-grid {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #dedfe4;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+.workspace .records { overflow: clip; }
+.workspace .work-body > h1 { color: var(--ink); letter-spacing: -.035em; }
+.workspace .metrics button svg { color: var(--accent); }
+.workspace .human-card, .login .creds {
+  border-color: #e2e3e7;
+  background: #f7f8fa;
+}
+.login .auth { background: var(--surface); }
+.login .auth-inner { border: 0; }
+
+.workspace :is(header button, .human-action, .disaster-map-filters button),
+:is(.login, .workspace) .language-switcher select {
+  color: #303640;
+  border: 1px solid var(--line);
+  background: #fafafb;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px #1518230d;
+}
+.workspace .primary, .login .auth .primary {
+  color: #fff;
+  background: var(--accent);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 #ffffff30, 0 1px 3px #00377126;
+}
+.workspace .human-action[aria-pressed="true"],
+.workspace .disaster-map-filters button[aria-pressed="true"] {
+  color: #004f9a;
+  background: #e3efff;
+  border-color: #a0c4ed;
+}
+.workspace :is(.human-link, .donor-hero h1), .login .creds button,
+.login .switch :is(a, button) { color: var(--accent); }
+:is(.workspace, .login) :is(input, textarea), .workspace .human-form select,
+.login .auth input {
+  color: var(--ink);
+  background: #f9f9fb;
+  border: 1px solid #bfc3cc;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px #10182008;
+}
+:is(.workspace, .login) :focus-visible {
+  outline: 3px solid #0071d1;
+  outline-offset: 2px;
+}
+.workspace :is(.human-action, .metrics button, nav a):hover {
+  filter: brightness(.98);
+}
+.workspace :is(.primary, .human-action, header button):active:not(:disabled),
+.login .auth .primary:active:not(:disabled) { filter: brightness(.89); }
+:is(.workspace, .login) button:disabled { opacity: .6; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace :is(nav a, header button, .human-action, .primary, .metrics button),
+  .login .auth .primary { transition: none; transform: none; }
+}
+@media (forced-colors: active) {
+  .workspace nav a[aria-current="page"] { border: 2px solid Highlight; }
+}
