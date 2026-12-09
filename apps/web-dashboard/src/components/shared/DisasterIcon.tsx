@@ -1,4 +1,3 @@
-import React from 'react';
 import { Waves, Mountain, Wind, Flame, AlertCircle } from 'lucide-react';
 import { IncidentCategory } from '../../types/enums';
 

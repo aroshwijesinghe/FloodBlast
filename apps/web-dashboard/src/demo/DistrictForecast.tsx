@@ -52,7 +52,7 @@ export function DistrictForecast() {
     <section className="human-panel">
       <h2>{t("24-hour food and water estimate")}</h2>
       <p>{t("Scenario planner with sample data and illustrative assumptions.")}</p>
-      <form className="human-form" onSubmit={submit}>
+      <form className="human-form" aria-busy={busy} onSubmit={submit} onChange={() => { setResult(undefined); setError(""); }}>
         <label>{t("District")}
           <select value={district} disabled={busy} onChange={(event) => { setDistrict(event.target.value as District); setResult(undefined); }}>
             {Object.keys(scenarios).map((name) => <option key={name} value={name}>{t(name)}</option>)}
@@ -60,7 +60,7 @@ export function DistrictForecast() {
         </label>
         {fields.map(({ key, label, min, max, step }) => (
           <label key={`${district}-${key}`}>{t(label)}
-            <input required name={key} type="number" min={min} max={max} step={step} defaultValue={defaults[key]} />
+            <input required disabled={busy} name={key} type="number" min={min} max={max} step={step} defaultValue={defaults[key]} />
           </label>
         ))}
         <button className="primary" disabled={busy}>{t("Estimate district demand")}</button>
