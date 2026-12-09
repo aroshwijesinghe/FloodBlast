@@ -174,7 +174,10 @@ export function ShelterDirectory({ operator }: { operator?: string }) {
   return (
     <section className="human-panel" aria-labelledby="shelter-title">
       <h2 id="shelter-title">{t("Verified evacuation shelters")}</h2>
-      <p>{t(live ? "Live occupancy updates connected" : "Waiting for live occupancy updates")}</p>
+      <p className="live-badge" data-live={live ? "true" : "false"} role="status">
+        <i aria-hidden="true" />
+        {t(live ? "Live occupancy updates connected" : "Waiting for live occupancy updates")}
+      </p>
       {error && <p role="alert">{t(error)}</p>}
       {!error && !shelters && <p role="status">{t("Loading shelters…")}</p>}
       {shelters && (
@@ -233,8 +236,9 @@ function Occupancy({ shelter, operator, onUpdate }: {
     }
   }
 
+  const fill = free <= 0 ? "full" : free / shelter.capacity <= 0.2 ? "tight" : "open";
   return (
-    <div className="relief-progress">
+    <div className="relief-progress" data-fill={fill}>
       <h4>{t("Occupancy")}</h4>
       <progress max={shelter.capacity} value={Math.min(shelter.capacity, shelter.occupancy)} aria-label={t("Shelter occupancy")} />
       <p>{t("{used} of {capacity} places occupied", { used: shelter.occupancy, capacity: shelter.capacity })} · {free < 0 ? t("{count} over capacity", { count: -free }) : t("{count} available", { count: free })}</p>

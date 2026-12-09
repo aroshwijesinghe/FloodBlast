@@ -1,4 +1,3 @@
-import React from 'react';
 import { MapDashboard } from '../components/map/MapDashboard';
 
 export const DashboardPage = () => {
