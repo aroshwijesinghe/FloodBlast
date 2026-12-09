@@ -618,3 +618,52 @@ nav a:hover {
     margin: 24px auto;
   }
 }
+
+/* Keep section landmarks visible and touch targets comfortably spaced. */
+.workspace nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.workspace nav a[aria-current="page"] {
+  background: #174e40;
+  color: white;
+}
+.workspace nav a[aria-current="page"]::after {
+  background: #8cd7b6;
+}
+.workspace .work-body, .login .auth {
+  scroll-margin-top: 132px;
+}
+.workspace :focus-visible, .login :focus-visible {
+  outline: 3px solid #13715c;
+  outline-offset: 2px;
+}
+.login .auth-inner, .donor-shell .human-panel {
+  border-top: 3px solid #598d78;
+}
+.workspace > nav {
+  background: rgb(239 247 242 / 88%);
+}
+@media (max-width: 760px) {
+  .workspace > header, .workspace > nav {
+    position: static;
+    height: auto;
+  }
+  .workspace > nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-block: 6px;
+  }
+  .workspace nav a {
+    gap: 4px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .workspace nav a svg { flex-shrink: 0; }
+  .tools { flex-wrap: wrap; }
+  .tools input { flex: 1 1 180px; }
+  .workspace .work-body { scroll-margin-top: 12px; }
+}

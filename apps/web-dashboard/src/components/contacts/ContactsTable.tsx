@@ -1,4 +1,3 @@
-import React from 'react';
 import { useContacts } from '../../hooks/useContacts';
 import { LoadingSpinner } from '../shared/LoadingSpinner';
 import { EmptyState } from '../shared/EmptyState';

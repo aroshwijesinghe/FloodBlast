@@ -1,4 +1,3 @@
-import React from 'react';
 import { IIncident } from '../../types/interfaces';
 import { StatusBadge } from '../shared/StatusBadge';
 import { SeverityBadge } from '../shared/SeverityBadge';
