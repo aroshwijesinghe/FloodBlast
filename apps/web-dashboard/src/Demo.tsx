@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowRight,
   Check,
+  ChevronDown,
   ClipboardList,
   Eye,
   EyeOff,
@@ -17,6 +18,7 @@ import {
   Radio,
   ShieldCheck,
   Waves,
+  WifiOff,
 } from "lucide-react";
 
 import { LoginAtlas } from "./LoginAtlas";
@@ -329,39 +331,74 @@ function Workspace({ leave }: { leave: () => void }) {
     section = sections.find((s) => s.toLowerCase() === path);
   const [data, setData] = useState(loadRecords),
     [query, setQuery] = useState(""),
-    [adding, setAdding] = useState(false);
-  function save(s: Section, rows: Entry[]) {
+    [statusFilter, setStatusFilter] = useState<string>("All"),
+    [expandedId, setExpandedId] = useState<string | null>(null),
+    [adding, setAdding] = useState(false),
+    [feedback, setFeedback] = useState(""),
+    [isOnline, setIsOnline] = useState(() => (typeof navigator !== "undefined" ? navigator.onLine : true));
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(""), 3200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  function save(s: Section, rows: Entry[], message?: string) {
     const next = { ...data, [s]: rows };
     localStorage.setItem("fb.records", JSON.stringify(next));
     setData(next);
+    if (message) setFeedback(message);
   }
   function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!section) return;
     const f = new FormData(e.currentTarget);
-    save(section, [
-      {
-        id: crypto.randomUUID(),
-        name: String(f.get("name")),
-        district: String(f.get("district")),
-        detail: String(f.get("detail")),
-        status: statuses[section][0],
-      },
-      ...data[section],
-    ]);
+    const name = String(f.get("name"));
+    save(
+      section,
+      [
+        {
+          id: crypto.randomUUID().slice(0, 8).toUpperCase(),
+          name,
+          district: String(f.get("district")),
+          detail: String(f.get("detail")),
+          status: statuses[section][0],
+        },
+        ...data[section],
+      ],
+      `${t("Save record")}: ${name}`,
+    );
     setAdding(false);
   }
-  const sampleIds = new Set(initial[section || "Incidents"].map((row) => row.id));
+  const activeSection: Section = section || "Incidents";
+  const sectionRows = data[activeSection];
+  const sampleIds = new Set(initial[activeSection].map((row) => row.id));
   function recordText(row: Entry, value: string) {
     return sampleIds.has(row.id) ? t(value) : value;
   }
-  const visibleRecords = data[section || "Incidents"].filter((row) =>
-    [row.name, row.district, recordText(row, row.name), recordText(row, row.district)]
-      .join(" ").toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const visibleRecords = sectionRows.filter((row) => {
+    const matchesStatus = statusFilter === "All" || row.status === statusFilter;
+    const matchesQuery = [row.name, row.district, recordText(row, row.name), recordText(row, row.district)]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+    return matchesStatus && matchesQuery;
+  });
   const icons = [Activity, Package, Layers, Radio];
   const navIcons = { Overview: LayoutDashboard, Incidents: Activity, Relief: Package, Shelters: Layers, Contacts: Radio };
   const forecast = path === "forecast";
+  const sectionStatuses = statuses[activeSection];
   return (
     <main className="workspace">
       <a className="skip-link" href="#workspace-main">{t("Skip to main content")}</a>
@@ -390,6 +427,18 @@ function Workspace({ leave }: { leave: () => void }) {
         <a href="/forecast" aria-current={forecast ? "page" : undefined}><CloudRain size={16} aria-hidden="true" />{t("Forecast")}</a>
       </nav>
       <div className="work-body" id="workspace-main">
+        {!isOnline && (
+          <div className="fb-connection-banner" role="alert">
+            <WifiOff size={16} aria-hidden="true" />
+            <span>{t("Offline mode — changes are saved locally in this browser.")}</span>
+          </div>
+        )}
+        {feedback && (
+          <div className="fb-toast" role="status" aria-live="polite">
+            <Check size={15} aria-hidden="true" />
+            <span>{feedback}</span>
+          </div>
+        )}
         <small className="live-dot">
           <i /> {t("Local demo workspace")}
         </small>
@@ -442,39 +491,110 @@ function Workspace({ leave }: { leave: () => void }) {
             </button>
           </form>
         )}
+        {!forecast && (
+          <div className="fb-filter-pills" role="group" aria-label={t("Filter by status")}>
+            <button
+              type="button"
+              className="fb-filter-pill"
+              aria-pressed={statusFilter === "All"}
+              onClick={() => setStatusFilter("All")}
+            >
+              {t("All")}
+              <span className="fb-pill-count">{sectionRows.length}</span>
+            </button>
+            {sectionStatuses.map((st) => {
+              const count = sectionRows.filter((row) => row.status === st).length;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  className="fb-filter-pill"
+                  aria-pressed={statusFilter === st}
+                  onClick={() => setStatusFilter(st)}
+                >
+                  {t(st)}
+                  <span className="fb-pill-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         {!forecast && <div className="records">
-          {visibleRecords.map((r) => (
-            <article key={r.id}>
+          {visibleRecords.map((r) => {
+            const isExpanded = expandedId === r.id;
+            const currentIdx = sectionStatuses.indexOf(r.status);
+            const nextStatus = sectionStatuses[(currentIdx + 1) % sectionStatuses.length];
+            return (
+            <article key={r.id} className={isExpanded ? "is-expanded" : undefined}>
               <ClipboardList aria-hidden="true" />
               <div>
                 <small>{recordText(r, r.district)}</small>
                 <h3>{recordText(r, r.name)}</h3>
                 <p>{recordText(r, r.detail)}</p>
               </div>
-              {section ? (
-                <select
-                  className="status-chip"
-                  data-status={statusSlug(r.status)}
-                  aria-label={t("Status for {name}", { name: recordText(r, r.name) })}
-                  value={r.status}
-                  onChange={(e) =>
-                    save(
-                      section,
-                      data[section].map((x) =>
-                        x.id === r.id ? { ...x, status: e.target.value } : x,
-                      ),
-                    )
-                  }
+              <div className="fb-record-actions">
+                {section ? (
+                  <select
+                    className="status-chip"
+                    data-status={statusSlug(r.status)}
+                    aria-label={t("Status for {name}", { name: recordText(r, r.name) })}
+                    value={r.status}
+                    onChange={(e) =>
+                      save(
+                        section,
+                        data[section].map((x) =>
+                          x.id === r.id ? { ...x, status: e.target.value } : x,
+                        ),
+                        `${recordText(r, r.name)} → ${t(e.target.value)}`,
+                      )
+                    }
+                  >
+                    {statuses[section].map((s) => (
+                      <option key={s} value={s}>{t(s)}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="status-chip" data-status={statusSlug(r.status)}>{t(r.status)}</span>
+                )}
+                <button
+                  type="button"
+                  className="fb-expand-btn"
+                  aria-expanded={isExpanded}
+                  aria-label={`${isExpanded ? "Collapse" : "Expand"} ${recordText(r, r.name)}`}
+                  onClick={() => setExpandedId(isExpanded ? null : r.id)}
                 >
-                  {statuses[section].map((s) => (
-                    <option key={s} value={s}>{t(s)}</option>
-                  ))}
-                </select>
-              ) : (
-                <span className="status-chip" data-status={statusSlug(r.status)}>{t(r.status)}</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+              </div>
+              {isExpanded && (
+                <div className="fb-record-extra">
+                  <div className="fb-record-meta">
+                    <code>{r.id}</code>
+                    <span>{recordText(r, r.district)}</span>
+                    <span>{t(r.status)}</span>
+                  </div>
+                  {section && (
+                    <button
+                      type="button"
+                      className="fb-quick-btn"
+                      onClick={() =>
+                        save(
+                          section,
+                          data[section].map((x) =>
+                            x.id === r.id ? { ...x, status: nextStatus } : x,
+                          ),
+                          `${recordText(r, r.name)} → ${t(nextStatus)}`,
+                        )
+                      }
+                    >
+                      {t(nextStatus)} <ArrowRight size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               )}
             </article>
-          ))}
+            );
+          })}
           {visibleRecords.length === 0 && <p className="records-empty">{t("No matching records.")}</p>}
         </div>}
       </div>

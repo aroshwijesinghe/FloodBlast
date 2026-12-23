@@ -7,6 +7,9 @@ import '../bloc/contacts_bloc.dart';
 import '../bloc/contacts_event.dart';
 import '../bloc/contacts_state.dart';
 import '../../../data/models/emergency_contact.dart';
+import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/connection_status_bar.dart';
+import '../../../shared/widgets/glass_surface.dart';
 
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({super.key});
@@ -34,47 +37,149 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.tr('contacts')), actions: const [LanguageSwitcher()]),
-      body: BlocBuilder<ContactsBloc, ContactsState>(
-        builder: (context, state) {
-          if (state.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state.error != null) {
-            return Center(child: Text(state.error!));
-          }
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(context.tr('nationalEmergency'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              ...state.nationalContacts.map((c) => _buildContactCard(c)),
-              const SizedBox(height: 24),
-              Text(context.tr('localContacts'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              if (state.localContacts.isEmpty)
-                Text(context.tr('noLocalContacts')),
-              ...state.localContacts.map((c) => _buildContactCard(c)),
-            ],
-          );
-        },
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.tr('contacts')),
+        actions: const [LanguageSwitcher()],
+      ),
+      body: GlassBackdrop(
+        child: Column(
+          children: [
+            const LiveConnectionBanner(),
+            Expanded(
+              child: BlocBuilder<ContactsBloc, ContactsState>(
+                builder: (context, state) {
+                  if (state.isLoading) {
+                    return const Center(
+                      child: GlassSurface(
+                        padding: EdgeInsets.all(AppSpacing.xxl),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+                  if (state.error != null) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: GlassSurface(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.error_outline_rounded,
+                                color: scheme.error,
+                                size: 36,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                state.error!,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              FilledButton.icon(
+                                onPressed: () => context
+                                    .read<ContactsBloc>()
+                                    .add(LoadContacts()),
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: Text(context.tr('contacts')),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return ListView(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: [
+                      Text(
+                        context.tr('nationalEmergency'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      ...state.nationalContacts.map(
+                        (c) => _buildContactCard(context, c),
+                      ),
+                      const SizedBox(height: AppSpacing.xxl),
+                      Text(
+                        context.tr('localContacts'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      if (state.localContacts.isEmpty)
+                        GlassSurface(
+                          child: Text(
+                            context.tr('noLocalContacts'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ...state.localContacts.map(
+                        (c) => _buildContactCard(context, c),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildContactCard(EmergencyContact contact) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.phone)),
-        title: Text(contact.name),
-        subtitle: Text(contact.phone),
-        trailing: IconButton(
-          icon: const Icon(Icons.call, color: Colors.green),
-          onPressed: () => _makePhoneCall(contact.phone),
-        ),
+  Widget _buildContactCard(BuildContext context, EmergencyContact contact) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return GlassSurface(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      onTap: () => _makePhoneCall(contact.phone),
+      semanticLabel: '${contact.name}, ${contact.phone}',
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: scheme.primary.withValues(alpha: 0.14),
+            foregroundColor: scheme.primary,
+            child: const Icon(Icons.phone_rounded),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  contact.name,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  contact.phone,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: contact.name,
+            icon: Icon(Icons.call_rounded, color: scheme.tertiary),
+            onPressed: () => _makePhoneCall(contact.phone),
+          ),
+        ],
       ),
     );
   }
