@@ -1,100 +1,526 @@
+/* FloodBlast Forest-Green Operations — Glassmorphism & Interactive Layer */
 :is(.workspace, .login) {
-  --surface: #fff;
-  --ink: #1d1d1f;
-  --accent: #005eb8;
-  --line: #d7d9df;
-  --card-shadow: 0 1px 2px #15182308, 0 8px 28px -18px #15182338;
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
-  background: radial-gradient(ellipse at 80% 0%, #e8f0fa, transparent 44rem), #f5f5f7;
+  --fb-ink: #123630;
+  --fb-muted: #3d5a51;
+  --fb-forest: #145a46;
+  --fb-forest-deep: #0e4334;
+  --fb-forest-soft: #e3f2ea;
+  --fb-mint: #dff0e6;
+  --fb-teal-glow: #7ad7b4;
+  --fb-glass-bg: rgba(255, 255, 255, 0.72);
+  --fb-glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --fb-glass-bg-subtle: rgba(244, 251, 247, 0.66);
+  --fb-glass-border: rgba(255, 255, 255, 0.82);
+  --fb-glass-edge: rgba(20, 90, 70, 0.15);
+  --fb-glass-blur: blur(18px) saturate(145%);
+  --fb-glass-shadow:
+    0 14px 36px -14px rgba(11, 52, 40, 0.2),
+    0 2px 8px rgba(11, 52, 40, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --fb-glass-shadow-hover:
+    0 20px 44px -14px rgba(11, 52, 40, 0.26),
+    0 4px 12px rgba(11, 52, 40, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --fb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color: var(--fb-ink);
+  font-family: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(ellipse 65rem 40rem at 12% -6%, rgba(122, 215, 180, 0.32), transparent 62%),
+    radial-gradient(ellipse 52rem 36rem at 92% 8%, rgba(20, 90, 70, 0.16), transparent 60%),
+    radial-gradient(ellipse 48rem 34rem at 55% 100%, rgba(167, 224, 198, 0.3), transparent 64%),
+    #e6f0ea;
+  background-attachment: fixed;
 }
-.workspace > header {
-  background: rgb(245 245 247 / 92%);
-  backdrop-filter: saturate(150%) blur(16px);
+
+/* Sticky frosted header */
+.workspace > header,
+.login > header {
+  background: rgba(246, 252, 248, 0.76);
+  backdrop-filter: var(--fb-glass-blur);
+  -webkit-backdrop-filter: var(--fb-glass-blur);
+  border-bottom: 1px solid var(--fb-glass-edge);
+  box-shadow: 0 4px 20px -10px rgba(12, 54, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.65);
 }
+
+/* Floating translucent segmented navigation */
 .workspace > nav {
-  padding: 5px;
-  gap: 3px;
-  border: 1px solid #dadce3;
+  padding: 6px;
+  gap: 5px;
+  border: 1px solid var(--fb-glass-edge);
   border-radius: 18px;
-  background: rgb(231 233 239 / 92%);
-  backdrop-filter: saturate(150%) blur(16px);
+  background: rgba(232, 244, 237, 0.74);
+  backdrop-filter: var(--fb-glass-blur);
+  -webkit-backdrop-filter: var(--fb-glass-blur);
+  box-shadow: var(--fb-glass-shadow);
 }
+
 .workspace nav a {
   flex: 1;
-  color: #404551;
+  min-height: 44px;
+  color: var(--fb-muted);
   border-radius: 13px;
+  font-weight: 600;
+  transition:
+    background-color 180ms var(--fb-ease),
+    color 180ms var(--fb-ease),
+    transform 180ms var(--fb-ease),
+    box-shadow 180ms var(--fb-ease);
 }
-.workspace nav a:hover { background: #ffffff80; }
+
+.workspace nav a:hover {
+  color: var(--fb-ink);
+  background: rgba(255, 255, 255, 0.66);
+  transform: translateY(-1px);
+}
+
+.workspace nav a:active {
+  transform: translateY(0) scale(0.985);
+}
+
 .workspace nav a[aria-current="page"] {
-  color: var(--accent);
-  background: var(--surface);
-  box-shadow: 0 1px 4px #15223824;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--fb-forest) 0%, var(--fb-forest-deep) 100%);
+  box-shadow:
+    0 6px 16px -6px rgba(14, 67, 52, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
-.workspace nav a::after { display: none; }
 
-.workspace :is(.disaster-map, .human-panel, .records, .metrics button),
+.workspace nav a::after {
+  display: none;
+}
+
+/* Primary frosted glass containers */
+.workspace :is(.disaster-map, .human-panel, .records, .entry),
 .login .login-grid {
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid #dedfe4;
+  color: var(--fb-ink);
+  background: var(--fb-glass-bg);
+  backdrop-filter: var(--fb-glass-blur);
+  -webkit-backdrop-filter: var(--fb-glass-blur);
+  border: 1px solid var(--fb-glass-border);
+  outline: 1px solid var(--fb-glass-edge);
+  outline-offset: -1px;
   border-radius: 20px;
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--fb-glass-shadow);
 }
-.workspace .records { overflow: clip; }
-.workspace .work-body > h1 { color: var(--ink); letter-spacing: -.035em; }
-.workspace .metrics button svg { color: var(--accent); }
-.workspace .human-card, .login .creds {
-  border-color: #e2e3e7;
-  background: #f7f8fa;
-}
-.login .auth { background: var(--surface); }
-.login .auth-inner { border: 0; }
 
-.workspace :is(header button, .human-action, .disaster-map-filters button),
+.workspace .records {
+  overflow: clip;
+}
+
+.workspace .work-body > h1 {
+  color: var(--fb-ink);
+  letter-spacing: -0.03em;
+}
+
+/* Interactive frosted metric cards */
+.workspace .metrics button {
+  position: relative;
+  color: var(--fb-ink);
+  background: var(--fb-glass-bg-strong);
+  backdrop-filter: var(--fb-glass-blur);
+  -webkit-backdrop-filter: var(--fb-glass-blur);
+  border: 1px solid var(--fb-glass-border);
+  outline: 1px solid var(--fb-glass-edge);
+  outline-offset: -1px;
+  border-radius: 18px;
+  box-shadow: var(--fb-glass-shadow);
+  transition:
+    transform 200ms var(--fb-ease),
+    box-shadow 200ms var(--fb-ease),
+    background-color 200ms var(--fb-ease),
+    outline-color 200ms var(--fb-ease);
+}
+
+.workspace .metrics button:hover {
+  background: rgba(255, 255, 255, 0.94);
+  outline-color: rgba(20, 90, 70, 0.3);
+  transform: translateY(-3px);
+  box-shadow: var(--fb-glass-shadow-hover);
+}
+
+.workspace .metrics button:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.workspace .metrics button svg:first-child {
+  color: var(--fb-forest);
+}
+
+/* Sub-cards inside glass panels */
+.workspace .human-card,
+.login .creds {
+  background: var(--fb-glass-bg-subtle);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(20, 90, 70, 0.14);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  transition:
+    transform 190ms var(--fb-ease),
+    box-shadow 190ms var(--fb-ease),
+    background-color 190ms var(--fb-ease),
+    border-color 190ms var(--fb-ease);
+}
+
+.workspace .human-card:hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(20, 90, 70, 0.28);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -12px rgba(11, 52, 40, 0.2);
+}
+
+/* Login split glass */
+.login .login-grid {
+  overflow: hidden;
+}
+
+.login .auth {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: var(--fb-glass-blur);
+  -webkit-backdrop-filter: var(--fb-glass-blur);
+}
+
+.login .auth-inner {
+  border: 0;
+}
+
+.login .login-atlas-figure {
+  background: rgba(11, 41, 40, 0.74);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid rgba(122, 215, 180, 0.34);
+  box-shadow: 0 16px 36px -14px rgba(4, 22, 20, 0.55);
+}
+
+/* Disaster map floating glass controls & inspector */
+.workspace .disaster-map-controls {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 22px -10px rgba(11, 52, 40, 0.28);
+}
+
+.workspace .disaster-map-card,
+.workspace .disaster-map-panel {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-color: rgba(20, 90, 70, 0.16);
+}
+
+/* Buttons & interactive controls */
+.workspace :is(header button, .human-action, .disaster-map-filters button, .fb-filter-pill, .fb-quick-btn),
 :is(.login, .workspace) .language-switcher select {
-  color: #303640;
-  border: 1px solid var(--line);
-  background: #fafafb;
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px #1518230d;
+  color: var(--fb-ink);
+  border: 1px solid rgba(20, 90, 70, 0.2);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(11, 52, 40, 0.06);
+  transition:
+    transform 160ms var(--fb-ease),
+    background-color 160ms var(--fb-ease),
+    border-color 160ms var(--fb-ease),
+    box-shadow 160ms var(--fb-ease);
 }
-.workspace .primary, .login .auth .primary {
-  color: #fff;
-  background: var(--accent);
+
+.workspace :is(header button, .human-action, .disaster-map-filters button, .fb-filter-pill, .fb-quick-btn):hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(20, 90, 70, 0.36);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 14px -6px rgba(11, 52, 40, 0.18);
+}
+
+.workspace .primary,
+.login .auth .primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--fb-forest) 0%, var(--fb-forest-deep) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
-  box-shadow: inset 0 1px 0 #ffffff30, 0 1px 3px #00377126;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 8px 20px -8px rgba(14, 67, 52, 0.55);
+  transition:
+    transform 160ms var(--fb-ease),
+    box-shadow 160ms var(--fb-ease),
+    filter 160ms var(--fb-ease);
 }
+
+.workspace .primary:hover,
+.login .auth .primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 12px 24px -8px rgba(14, 67, 52, 0.62);
+}
+
 .workspace .human-action[aria-pressed="true"],
-.workspace .disaster-map-filters button[aria-pressed="true"] {
-  color: #004f9a;
-  background: #e3efff;
-  border-color: #a0c4ed;
+.workspace .disaster-map-filters button[aria-pressed="true"],
+.workspace .fb-filter-pill[aria-pressed="true"] {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--fb-forest) 0%, var(--fb-forest-deep) 100%);
+  border-color: var(--fb-forest-deep);
+  box-shadow:
+    0 6px 16px -6px rgba(14, 67, 52, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-.workspace :is(.human-link, .donor-hero h1), .login .creds button,
-.login .switch :is(a, button) { color: var(--accent); }
-:is(.workspace, .login) :is(input, textarea), .workspace .human-form select,
+
+.workspace :is(.human-link, .donor-hero h1),
+.login .creds button,
+.login .switch :is(a, button) {
+  color: var(--fb-forest);
+}
+
+/* Inputs & selects */
+:is(.workspace, .login) :is(input, textarea),
+.workspace .human-form select,
 .login .auth input {
-  color: var(--ink);
-  background: #f9f9fb;
-  border: 1px solid #bfc3cc;
-  border-radius: 10px;
-  box-shadow: inset 0 1px 2px #10182008;
+  color: var(--fb-ink);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(20, 90, 70, 0.24);
+  border-radius: 11px;
+  box-shadow: inset 0 1px 2px rgba(11, 52, 40, 0.06);
+  transition: border-color 160ms var(--fb-ease), box-shadow 160ms var(--fb-ease), background-color 160ms var(--fb-ease);
 }
+
+:is(.workspace, .login) :is(input, textarea):focus,
+.workspace .human-form select:focus,
+.login .auth input:focus {
+  background: #ffffff;
+  border-color: var(--fb-forest);
+  box-shadow: 0 0 0 3px rgba(20, 90, 70, 0.16);
+}
+
+/* Keyboard accessibility */
 :is(.workspace, .login) :focus-visible {
-  outline: 3px solid #0071d1;
-  outline-offset: 2px;
+  outline: 3px solid #1b7f5f;
+  outline-offset: 3px;
 }
-.workspace :is(.human-action, .metrics button, nav a):hover {
-  filter: brightness(.98);
+
+.workspace :is(.primary, .human-action, header button, .fb-filter-pill, .fb-quick-btn):active:not(:disabled),
+.login .auth .primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
 }
-.workspace :is(.primary, .human-action, header button):active:not(:disabled),
-.login .auth .primary:active:not(:disabled) { filter: brightness(.89); }
-:is(.workspace, .login) button:disabled { opacity: .6; cursor: default; }
+
+:is(.workspace, .login) button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Status chips: never color alone (dot + high-contrast text) */
+.workspace .status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(18, 54, 48, 0.12);
+}
+
+.workspace span.status-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+
+/* Interactive filter pills bar */
+.fb-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+
+.fb-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fb-pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(20, 90, 70, 0.12);
+  color: var(--fb-ink);
+}
+
+.fb-filter-pill[aria-pressed="true"] .fb-pill-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Interactive expandable records */
+.workspace .records article {
+  transition: background-color 170ms var(--fb-ease), transform 170ms var(--fb-ease);
+}
+
+.workspace .records article:hover {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.workspace .records article.is-expanded {
+  background: rgba(235, 248, 241, 0.72);
+}
+
+.fb-record-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.fb-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--fb-muted);
+  background: rgba(20, 90, 70, 0.08);
+  transition: background-color 160ms var(--fb-ease), color 160ms var(--fb-ease), transform 180ms var(--fb-ease);
+}
+
+.fb-expand-btn:hover {
+  color: var(--fb-ink);
+  background: rgba(20, 90, 70, 0.16);
+}
+
+.fb-expand-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.fb-expand-btn svg {
+  transition: transform 180ms var(--fb-ease);
+}
+
+.fb-record-extra {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(20, 90, 70, 0.14);
+  font-size: 13px;
+  color: var(--fb-muted);
+}
+
+.fb-record-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.fb-record-meta code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(20, 90, 70, 0.1);
+  color: var(--fb-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fb-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fb-forest-deep);
+}
+
+/* Offline / connection banner & feedback toast */
+.fb-connection-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  margin: 0 0 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: rgba(245, 233, 200, 0.88);
+  color: #5c3d06;
+  border: 1px solid rgba(154, 107, 22, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.fb-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(216, 238, 227, 0.9);
+  color: #0e4a35;
+  border: 1px solid rgba(24, 98, 70, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px -10px rgba(14, 67, 52, 0.25);
+}
+
+/* Solid-tint fallback when backdrop-filter is unsupported */
+@supports not (backdrop-filter: blur(1px)) {
+  .workspace > header,
+  .login > header,
+  .workspace > nav,
+  .workspace :is(.disaster-map, .human-panel, .records, .entry, .metrics button),
+  .login .login-grid,
+  .login .auth,
+  .workspace .disaster-map-controls,
+  .workspace .disaster-map-card,
+  .workspace .disaster-map-panel {
+    background: rgba(249, 253, 250, 0.97);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace :is(nav a, header button, .human-action, .primary, .metrics button),
-  .login .auth .primary { transition: none; transform: none; }
+  .workspace :is(nav a, header button, .human-action, .human-card, .primary, .metrics button, .fb-filter-pill, .fb-quick-btn, .fb-expand-btn, .fb-expand-btn svg, .records article),
+  .login .auth .primary {
+    transition: none;
+    transform: none;
+  }
 }
+
 @media (forced-colors: active) {
-  .workspace nav a[aria-current="page"] { border: 2px solid Highlight; }
+  .workspace nav a[aria-current="page"],
+  .workspace .fb-filter-pill[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
 }
