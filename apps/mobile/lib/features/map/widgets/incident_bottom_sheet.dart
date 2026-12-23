@@ -2,7 +2,9 @@ import 'package:flood_blast/app/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../data/models/incident.dart';
+import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/disaster_icon.dart';
+import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/priority_badge.dart';
 
 class IncidentBottomSheet extends StatelessWidget {
@@ -12,55 +14,98 @@ class IncidentBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final reportedAt = incident.createdAt.toLocal();
     final dates = MaterialLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              DisasterIcon(category: incident.category, color: Colors.blue),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.tr(incident.category.name),
-                  style: Theme.of(context).textTheme.titleLarge,
+
+    return SafeArea(
+      top: false,
+      child: GlassSurface(
+        margin: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        borderRadius: BorderRadius.circular(AppRadii.xl),
+        blurSigma: 14,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
               ),
-              PriorityBadge(severity: incident.severity),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            incident.description ?? context.tr('noDescription'),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "${context.tr('reported')} · ${dates.formatMediumDate(reportedAt)} ${dates.formatTimeOfDay(TimeOfDay.fromDateTime(reportedAt))}",
-                style: Theme.of(context).textTheme.bodySmall,
+            ),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  child: DisasterIcon(
+                    category: incident.category,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    context.tr(incident.category.name),
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                PriorityBadge(severity: incident.severity),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              incident.description ?? context.tr('noDescription'),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
-              ElevatedButton(
-                onPressed: () {
-                  context.pop();
-                  context.push('/incident/${incident.id}');
-                },
-                child: Text(context.tr('viewDetails')),
-              ),
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    "${context.tr('reported')} · ${dates.formatMediumDate(reportedAt)} ${dates.formatTimeOfDay(TimeOfDay.fromDateTime(reportedAt))}",
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Semantics(
+                  button: true,
+                  label: context.tr('viewDetails'),
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      context.pop();
+                      context.push('/incident/${incident.id}');
+                    },
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: Text(context.tr('viewDetails')),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
